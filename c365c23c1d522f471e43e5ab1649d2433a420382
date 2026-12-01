@@ -1,0 +1,44 @@
+g1-acq-v8.sgmodule
+  c244e76df414a20d 1-2
+g1-acq.js
+  c244e76df414a20d 73-80,423,455-460,467-468,477,480,484-485,523-562
+g1-sku-report.js
+  c244e76df414a20d 6-7,79-86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "c365c23c1d522f471e43e5ab1649d2433a420382",
+  "prompts": {
+    "c244e76df414a20d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23084-69d8-79b0-b759-c82f8c2d37ea",
+        "model": "deepseek-flash"
+      },
+      "human_author": "yanbing",
+      "messages": [],
+      "total_additions": 125,
+      "total_deletions": 70,
+      "accepted_lines": 84,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "g1-acq.js": {
+          "additions": 102,
+          "deletions": 56,
+          "accepted_lines": 66
+        },
+        "g1-sku-report.js": {
+          "additions": 21,
+          "deletions": 12,
+          "accepted_lines": 16
+        },
+        "g1-acq-v8.sgmodule": {
+          "additions": 2,
+          "deletions": 2,
+          "accepted_lines": 2
+        }
+      }
+    }
+  }
+}
