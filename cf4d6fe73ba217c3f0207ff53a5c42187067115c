@@ -1,0 +1,50 @@
+g1-sku-report.js
+  c244e76df414a20d 6-7,70-72
+g1-acq-v8.sgmodule
+  c244e76df414a20d 1-2,12,15
+g1-acq.js
+  c244e76df414a20d 64-66,414,446-447,454-468,477,480
+g1-apple-commerce.js
+  c244e76df414a20d 1-170
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "cf4d6fe73ba217c3f0207ff53a5c42187067115c",
+  "prompts": {
+    "c244e76df414a20d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23084-69d8-79b0-b759-c82f8c2d37ea",
+        "model": "deepseek-flash"
+      },
+      "human_author": "yanbing",
+      "messages": [],
+      "total_additions": 212,
+      "total_deletions": 96,
+      "accepted_lines": 207,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "g1-acq.js": {
+          "additions": 23,
+          "deletions": 69,
+          "accepted_lines": 23
+        },
+        "g1-acq-v8.sgmodule": {
+          "additions": 4,
+          "deletions": 3,
+          "accepted_lines": 4
+        },
+        "g1-apple-commerce.js": {
+          "additions": 170,
+          "accepted_lines": 170
+        },
+        "g1-sku-report.js": {
+          "additions": 15,
+          "deletions": 24,
+          "accepted_lines": 10
+        }
+      }
+    }
+  }
+}
