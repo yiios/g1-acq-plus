@@ -3,8 +3,8 @@
 
 (function () {
   var ROOT = "https://one.google.com/g1-sku-report";
-  var VERSION = "v9.6.0";
-  var COLLECTOR_VERSION = "g1-acq-v9.6-mappings";
+  var VERSION = "v9.7.0";
+  var COLLECTOR_VERSION = "g1-acq-v9.7-mappings";
   var DEBUG_KEY = "g1.debug.logs.v1";
   var MODE_NAMES = {
     discount75: "Ultra 三个月 75p（2.5折）",
@@ -59,12 +59,20 @@ function createG1MappingConfig(store) {
       },
       {
         id: "tr-ultra-legacy",
-        title: "✅ [存活·土区真Ultra唯一低价] 🇹🇷 土区 Ultra 30TB (20x) & 20TB 老定价直购",
-        description: "【2026-11-26 真机实测 100% 存活】剥离 .v2 与 .ai.pro 后缀，调用 Apple Store 未涨价老 SKU：土区 30TB 仅 ₺2,949.99/月（约¥585/月，3折），20TB 仅 ₺1,989.99/月（约¥395/月，4.1折）。（需土区 Apple ID，美区 ID 弹窗显示美区原价）",
+        title: "✅ [存活·土区真Ultra 20x] 🇹🇷 借 5x 入口开 30TB (20x) · ₺2,949.90/月",
+        description: "【2026-12-01 新口子】升级页仍点 Ultra 5x (20TB)，脚本把 g1.ios.20tb.m.v2 改写为 com.google.GoogleMobile.30tb.m；实际收银台应显示土区 Ultra 30TB (20x) ₺2,949.90/月（约¥585/月）。需土区 Apple ID；最终商品与价格以 Apple 收银台为准。",
         replaceAll: true,
         rules: [
-          { match: "exact", from: "g1.ios.30tb.ai.pro.m", to: "g1.ios.30tb.m", enabled: true },
-          { match: "exact", from: "g1.ios.20tb.m.v2", to: "g1.ios.20tb.m", enabled: true }
+          { match: "exact", from: "g1.ios.20tb.m.v2", to: "com.google.GoogleMobile.30tb.m", enabled: true }
+        ]
+      },
+      {
+        id: "debug-ultra-20x-direct",
+        title: "🧪 [调试] 土区 Ultra 20x 直开 → GoogleMobile 30TB",
+        description: "仅验证升级页直接提供的 20x 入口：把 g1.ios.30tb.ai.pro.m 改写为 com.google.GoogleMobile.30tb.m。若页面没有 20x 按钮则命中为 0；应用此模板时 5x 入口保持原样。",
+        replaceAll: true,
+        rules: [
+          { match: "exact", from: "g1.ios.30tb.ai.pro.m", to: "com.google.GoogleMobile.30tb.m", enabled: true }
         ]
       },
       {
@@ -173,12 +181,12 @@ function createG1MappingConfig(store) {
 
   function validSku(value) {
     return typeof value === "string" &&
-      /^(?:g1\.|com\.google\.(?:one|gemini)\.)[A-Za-z0-9._-]{0,159}[A-Za-z0-9_-]$(?![\s\S])/.test(value);
+      /^(?:g1\.|com\.google\.(?:one|gemini|GoogleMobile)\.)[A-Za-z0-9._-]{0,159}[A-Za-z0-9_-]$(?![\s\S])/.test(value);
   }
 
   function validPrefix(value) {
     return typeof value === "string" &&
-      /^(?:g1\.|com\.google\.(?:one|gemini)\.)[A-Za-z0-9._-]{1,159}\.$(?![\s\S])/.test(value);
+      /^(?:g1\.|com\.google\.(?:one|gemini|GoogleMobile)\.)[A-Za-z0-9._-]{1,159}\.$(?![\s\S])/.test(value);
   }
 
   function hasFields(value, fields, allowExtra) {
@@ -598,13 +606,13 @@ function createG1MappingConfig(store) {
     return isFinite(number) && number > 0 ? Math.floor(number) : 0;
   }
   function sku(value) {
-    return typeof value === "string" && /^(?:g1\.|com\.google\.(?:one|gemini)\.)[A-Za-z0-9._-]{1,160}$/.test(value) ? value : "";
+    return typeof value === "string" && /^(?:g1\.|com\.google\.(?:one|gemini|GoogleMobile)\.)[A-Za-z0-9._-]{1,160}$/.test(value) ? value : "";
   }
   function rows(value, withTime, defaultTarget) {
     if (!Array.isArray(value)) return [];
     return value.slice(0, 300).filter(function (row) {
       return row && typeof row.id === "string" &&
-        /^(?:g1\.|com\.google\.(?:one|gemini)\.)[A-Za-z0-9._-]{1,160}$/.test(row.id);
+        /^(?:g1\.|com\.google\.(?:one|gemini|GoogleMobile)\.)[A-Za-z0-9._-]{1,160}$/.test(row.id);
     }).map(function (row) {
       var out = { id: row.id, count: count(row.count) };
       if (withTime) {
@@ -905,9 +913,9 @@ function createG1MappingConfig(store) {
       revisionInput() + "<input type=hidden name=id value=\"" + escape(rule.id) + "\">" +
       "<div class=fields><label>匹配方式<select name=match required>" + select + "</select></label>" +
       "<label class=check><input type=checkbox name=enabled value=1" + (draft.enabled ? " checked" : "") + ">启用这条规则</label>" +
-      "<label>原始 SKU<input name=from type=text list=sku-candidates required maxlength=175 pattern=\"(?:g1\\.|com\\.google\\.(?:one|gemini)\\.)[A-Za-z0-9._\\-]{1,160}\" autocomplete=off autocapitalize=none spellcheck=false value=\"" +
+      "<label>原始 SKU<input name=from type=text list=sku-candidates required maxlength=175 pattern=\"(?:g1\\.|com\\.google\\.(?:one|gemini|GoogleMobile)\\.)[A-Za-z0-9._\\-]{1,160}\" autocomplete=off autocapitalize=none spellcheck=false value=\"" +
       escape(draft.from.slice(0, 300)) + "\" placeholder=\"g1.ios.20tb.m.v2\"></label>" +
-      "<label>目标 SKU<input name=to type=text list=sku-candidates required maxlength=175 pattern=\"(?:g1\\.|com\\.google\\.(?:one|gemini)\\.)[A-Za-z0-9._\\-]{0,159}[A-Za-z0-9_\\-]\" autocomplete=off autocapitalize=none spellcheck=false value=\"" +
+      "<label>目标 SKU<input name=to type=text list=sku-candidates required maxlength=175 pattern=\"(?:g1\\.|com\\.google\\.(?:one|gemini|GoogleMobile)\\.)[A-Za-z0-9._\\-]{0,159}[A-Za-z0-9_\\-]\" autocomplete=off autocapitalize=none spellcheck=false value=\"" +
       escape(draft.to.slice(0, 300)) + "\" placeholder=\"g1.20tb.3months_ip_75p.acq\"></label></div>" +
       "<div class=actions><button class=primary type=submit name=action value=upsert>" + (isNew ? "添加并保存" : "保存这条映射") + "</button>" +
       (isNew ? "" : "<button class=delete type=submit name=action value=delete formnovalidate>删除这条映射</button>") + "</div></fieldset></form>";

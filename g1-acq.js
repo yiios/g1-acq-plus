@@ -53,12 +53,20 @@ function createG1MappingConfig(store) {
       },
       {
         id: "tr-ultra-legacy",
-        title: "✅ [存活·土区真Ultra唯一低价] 🇹🇷 土区 Ultra 30TB (20x) & 20TB 老定价直购",
-        description: "【2026-11-26 真机实测 100% 存活】剥离 .v2 与 .ai.pro 后缀，调用 Apple Store 未涨价老 SKU：土区 30TB 仅 ₺2,949.99/月（约¥585/月，3折），20TB 仅 ₺1,989.99/月（约¥395/月，4.1折）。（需土区 Apple ID，美区 ID 弹窗显示美区原价）",
+        title: "✅ [存活·土区真Ultra 20x] 🇹🇷 借 5x 入口开 30TB (20x) · ₺2,949.90/月",
+        description: "【2026-12-01 新口子】升级页仍点 Ultra 5x (20TB)，脚本把 g1.ios.20tb.m.v2 改写为 com.google.GoogleMobile.30tb.m；实际收银台应显示土区 Ultra 30TB (20x) ₺2,949.90/月（约¥585/月）。需土区 Apple ID；最终商品与价格以 Apple 收银台为准。",
         replaceAll: true,
         rules: [
-          { match: "exact", from: "g1.ios.30tb.ai.pro.m", to: "g1.ios.30tb.m", enabled: true },
-          { match: "exact", from: "g1.ios.20tb.m.v2", to: "g1.ios.20tb.m", enabled: true }
+          { match: "exact", from: "g1.ios.20tb.m.v2", to: "com.google.GoogleMobile.30tb.m", enabled: true }
+        ]
+      },
+      {
+        id: "debug-ultra-20x-direct",
+        title: "🧪 [调试] 土区 Ultra 20x 直开 → GoogleMobile 30TB",
+        description: "仅验证升级页直接提供的 20x 入口：把 g1.ios.30tb.ai.pro.m 改写为 com.google.GoogleMobile.30tb.m。若页面没有 20x 按钮则命中为 0；应用此模板时 5x 入口保持原样。",
+        replaceAll: true,
+        rules: [
+          { match: "exact", from: "g1.ios.30tb.ai.pro.m", to: "com.google.GoogleMobile.30tb.m", enabled: true }
         ]
       },
       {
@@ -167,12 +175,12 @@ function createG1MappingConfig(store) {
 
   function validSku(value) {
     return typeof value === "string" &&
-      /^(?:g1\.|com\.google\.(?:one|gemini)\.)[A-Za-z0-9._-]{0,159}[A-Za-z0-9_-]$(?![\s\S])/.test(value);
+      /^(?:g1\.|com\.google\.(?:one|gemini|GoogleMobile)\.)[A-Za-z0-9._-]{0,159}[A-Za-z0-9_-]$(?![\s\S])/.test(value);
   }
 
   function validPrefix(value) {
     return typeof value === "string" &&
-      /^(?:g1\.|com\.google\.(?:one|gemini)\.)[A-Za-z0-9._-]{1,159}\.$(?![\s\S])/.test(value);
+      /^(?:g1\.|com\.google\.(?:one|gemini|GoogleMobile)\.)[A-Za-z0-9._-]{1,159}\.$(?![\s\S])/.test(value);
   }
 
   function hasFields(value, fields, allowExtra) {
@@ -403,7 +411,7 @@ function createG1MappingConfig(store) {
 }
 
 (function () {
-  var VERSION = "g1-acq-v9.6-mappings";
+  var VERSION = "g1-acq-v9.7-mappings";
   var SOURCE_PREFIX = "g1.ios.2tb.";
   var TEST_KEY = "g1.pro.annual.test.v1";
   var SCAN_KEY = "g1.sku.scan.v1";
@@ -446,7 +454,7 @@ function createG1MappingConfig(store) {
   if (isTargetEndpoint && typeof body === "string" && !configError) {
     // Use strict token boundary (excluding backslash!) so trailing \" in WIZ_global_data JSON is NEVER swallowed!
     out = body.replace(
-      /(^|[^A-Za-z0-9._@%-])((?:g1\.|com\.google\.(?:one|gemini)\.)[A-Za-z0-9._-]+)(?=$|[^A-Za-z0-9._-])/g,
+      /(^|[^A-Za-z0-9._@%-])((?:g1\.|com\.google\.(?:one|gemini|GoogleMobile)\.)[A-Za-z0-9._-]+)(?=$|[^A-Za-z0-9._-])/g,
       function (match, before, id) {
         var rule = mappingEngine.resolve(id, mappingConfig);
         if (!rule) return match;
@@ -521,7 +529,7 @@ function createG1MappingConfig(store) {
 
     var byId = Object.create(null);
     var ids = [];
-    var validId = /^(?:g1\.|com\.google\.(?:one|gemini)\.)[A-Za-z0-9._-]{1,160}$/;
+    var validId = /^(?:g1\.|com\.google\.(?:one|gemini|GoogleMobile)\.)[A-Za-z0-9._-]{1,160}$/;
     var oldRows = Array.isArray(saved.skus) ? saved.skus : [];
     oldRows.slice(0, SCAN_LIMIT).forEach(function (row) {
       if (!row || typeof row.id !== "string" || !validId.test(row.id) || byId[row.id]) return;
@@ -542,7 +550,7 @@ function createG1MappingConfig(store) {
     var truncated = saved.truncated === true;
     if (isText) {
       var text = originalBody.replace(/\\u002e|\\x2e|&#0*46;|&#x0*2e;|&period;/gi, ".");
-      var token = /(^|[^A-Za-z0-9._@%-])((?:g1\.|com\.google\.(?:one|gemini)\.)[A-Za-z0-9._-]+)(?=$|[^A-Za-z0-9._-])/g;
+      var token = /(^|[^A-Za-z0-9._@%-])((?:g1\.|com\.google\.(?:one|gemini|GoogleMobile)\.)[A-Za-z0-9._-]+)(?=$|[^A-Za-z0-9._-])/g;
       var match;
       while ((match = token.exec(text)) !== null) {
         var id = match[2];
@@ -653,7 +661,7 @@ function createG1MappingConfig(store) {
       if (cMatch) country = cMatch[1];
       var curMatch = /\[\[\\?"g1\.ios\.[^"]+\\?"[^\]]*\],\[\\?"([A-Z]{3})\\?"/.exec(respBody);
       if (curMatch) currency = curMatch[1];
-      var skuIdx = respBody.search(/g1\.|com\.google\.(?:one|gemini)\./);
+      var skuIdx = respBody.search(/g1\.|com\.google\.(?:one|gemini|GoogleMobile)\./);
       if (skuIdx >= 0) {
         snippet = respBody.slice(Math.max(0, skuIdx - 40), Math.min(respBody.length, skuIdx + 200));
       } else {

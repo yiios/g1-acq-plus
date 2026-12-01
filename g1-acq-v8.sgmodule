@@ -1,5 +1,5 @@
-#!name=G1 ACQ Plus v9.6.0 (0.05折/$0.29 Pro & 土区 Ultra & TXT日志导出)
-#!desc=v9.6.0：默认单条无冲突启用「$0.29/1元/0.05折开 Pro 5TB」(com.google.gemini.2tb.ai.m.3month_ip_99p)，保留土区真 Ultra 30TB (₺2949.99) / 20TB (₺1989.99) 老定价档，划线标注已拉闸失效档；内置 iOS 实时抓包日志与一键导出 TXT (https://one.google.com/g1-sku-report)。
+#!name=G1 ACQ Plus v9.7.0 (0.05折/$0.29 Pro & 土区 Ultra 20x & TXT日志导出)
+#!desc=v9.7.0：默认启用「$0.29/1元/0.05折开 Pro 5TB」(com.google.gemini.2tb.ai.m.3month_ip_99p)；土区 Ultra 20x 改为从 5x 入口拉起新 SKU com.google.GoogleMobile.30tb.m (₺2949.90)，并新增 20x 直开调试模板；内置 iOS 实时抓包日志与一键导出 TXT (https://one.google.com/g1-sku-report)。
 #!system=ios
 
 [Rule]
