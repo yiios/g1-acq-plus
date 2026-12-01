@@ -70,6 +70,15 @@ function createG1MappingConfig(store) {
         ]
       },
       {
+        id: "debug-renew-old-20tb",
+        title: "🧪 [调试] 续费旧 20TB → GoogleMobile 30TB",
+        description: "仅用于验证当前方案/续费页：把 g1.ios.20tb.m 改写为 com.google.GoogleMobile.30tb.m，并安全重写 /plans 的 batchexecute 长度前缀响应。应用后打开方案页点击续费，检查收银台；若页面异常请切回正式模板。",
+        replaceAll: true,
+        rules: [
+          { match: "exact", from: "g1.ios.20tb.m", to: "com.google.GoogleMobile.30tb.m", enabled: true }
+        ]
+      },
+      {
         id: "pro-12months-90p",
         title: "⚠️ [可弹窗但促销已停·回退原价] <s>2TB / Pro 5TB · 全年 12个月 1折 (90p)</s>",
         description: "【2026-11-26 实测：商品 ID 仍存在可弹窗，但 Apple Store 后台已关闭 $1.99 首年 1 折属性，弹窗显示原价 $19.99/月】仅把 g1.ios.2tb.ai.m 改写为 g1.2tb.ai.12months_ip_90p。",
@@ -411,7 +420,7 @@ function createG1MappingConfig(store) {
 }
 
 (function () {
-  var VERSION = "g1-acq-v9.7-mappings";
+  var VERSION = "g1-acq-v9.8-mappings";
   var SOURCE_PREFIX = "g1.ios.2tb.";
   var TEST_KEY = "g1.pro.annual.test.v1";
   var SCAN_KEY = "g1.sku.scan.v1";
@@ -443,29 +452,20 @@ function createG1MappingConfig(store) {
     console.log("[g1-acq] SKU collection unavailable");
   }
 
-  // Only rewrite on /ai? (or /plans /subscribe) so batchexecute RPCs don't overwrite the last mapping execution summary with 0 hits!
-  var isTargetEndpoint = /^https:\/\/one\.google\.com\/(?:u\/\d+\/)?(?:ai|plans|subscribe|upsell|about\/plans)(?:[/?#]|$)/.test(url);
+  // Rewrite normal plan pages plus the length-prefixed /plans RPC that carries current membership and renewal data.
+  var lowerUrl = url.toLowerCase();
+  var isDirectTargetEndpoint = /^https:\/\/one\.google\.com\/(?:u\/\d+\/)?(?:ai|plans|subscribe|upsell|about\/plans)(?:[/?#]|$)/.test(url);
+  var isPlansRpcEndpoint = /^https:\/\/one\.google\.com\/_\/subscriptionsmanagementui\/data\/batchexecute(?:\?|$)/.test(lowerUrl) &&
+    /(?:\?|&)source-path=%2fplans(?:&|$)/.test(lowerUrl);
+  var isRewriteEndpoint = isDirectTargetEndpoint || isPlansRpcEndpoint;
 
   var mappings = Object.create(null);
   var hits = 0;
   var annualHits = 0;
   var out = body;
 
-  if (isTargetEndpoint && typeof body === "string" && !configError) {
-    // Use strict token boundary (excluding backslash!) so trailing \" in WIZ_global_data JSON is NEVER swallowed!
-    out = body.replace(
-      /(^|[^A-Za-z0-9._@%-])((?:g1\.|com\.google\.(?:one|gemini|GoogleMobile)\.)[A-Za-z0-9._-]+)(?=$|[^A-Za-z0-9._-])/g,
-      function (match, before, id) {
-        var rule = mappingEngine.resolve(id, mappingConfig);
-        if (!rule) return match;
-        var isAnnual = id.indexOf(SOURCE_PREFIX) === 0 && id.length > SOURCE_PREFIX.length;
-        if (!mappings[id]) mappings[id] = { id: id, to: rule.to, count: 0, fallback: false };
-        mappings[id].count += 1;
-        hits += 1;
-        if (isAnnual) annualHits += 1;
-        return before + rule.to;
-      }
-    );
+  if (isRewriteEndpoint && typeof body === "string" && !configError) {
+    out = isPlansRpcEndpoint ? rewriteBatchexecuteBody(body) : rewriteSkuTokens(body);
   }
 
   var sources = Object.keys(mappings).sort().map(function (id) {
@@ -474,10 +474,15 @@ function createG1MappingConfig(store) {
 
   // Always save live debug log entry for every one.google.com response
   try {
-    saveDebugLog(url, body, isTargetEndpoint, foundSkusInThisResp, sources, hits, mappingConfig);
+    saveDebugLog(url, body, isRewriteEndpoint, foundSkusInThisResp, sources, hits, mappingConfig);
   } catch (e) {}
 
-  if (!isTargetEndpoint) {
+  if (!isRewriteEndpoint) {
+    $done({});
+    return;
+  }
+  // Keep the old execution-summary behavior for non-target RPCs with no hits.
+  if (!isDirectTargetEndpoint && hits === 0) {
     $done({});
     return;
   }
@@ -514,6 +519,47 @@ function createG1MappingConfig(store) {
     console.log("[g1-acq] " + source.id + " -> " + source.to + " x" + source.count);
   });
   $done(hits ? { body: out } : {});
+
+  function rewriteSkuTokens(value) {
+    // Use strict token boundary (excluding backslash!) so trailing \" in WIZ_global_data JSON is NEVER swallowed!
+    return value.replace(
+      /(^|[^A-Za-z0-9._@%-])((?:g1\.|com\.google\.(?:one|gemini|GoogleMobile)\.)[A-Za-z0-9._-]+)(?=$|[^A-Za-z0-9._-])/g,
+      function (match, before, id) {
+        var rule = mappingEngine.resolve(id, mappingConfig);
+        if (!rule) return match;
+        var isAnnual = id.indexOf(SOURCE_PREFIX) === 0 && id.length > SOURCE_PREFIX.length;
+        if (!mappings[id]) mappings[id] = { id: id, to: rule.to, count: 0, fallback: false };
+        mappings[id].count += 1;
+        hits += 1;
+        if (isAnnual) annualHits += 1;
+        return before + rule.to;
+      }
+    );
+  }
+
+  function rewriteBatchexecuteBody(value) {
+    if (value.slice(0, 4) !== ")]}'") return value;
+    var prefixEnd = 4;
+    while (prefixEnd < value.length && prefixEnd < 6 && value.charAt(prefixEnd) === "\n") prefixEnd += 1;
+    if (prefixEnd < 5) return value;
+    var parts = [value.slice(0, prefixEnd)];
+    var pos = prefixEnd;
+    while (pos < value.length) {
+      var lineEnd = value.indexOf("\n", pos);
+      if (lineEnd < 0) return value;
+      var sizeText = value.slice(pos, lineEnd);
+      if (!/^\d+$/.test(sizeText)) return value;
+      var payloadLength = Number(sizeText) - 2;
+      if (!isFinite(payloadLength) || payloadLength < 0) return value;
+      var payloadStart = lineEnd + 1;
+      var payloadEnd = payloadStart + payloadLength;
+      if (payloadEnd > value.length || value.charAt(payloadEnd) !== "\n") return value;
+      var rewritten = rewriteSkuTokens(value.slice(payloadStart, payloadEnd));
+      parts.push(String(rewritten.length + 2) + "\n" + rewritten + "\n");
+      pos = payloadEnd + 1;
+    }
+    return parts.join("");
+  }
 
   function collectOriginalSkus(originalBody) {
     var now = new Date().toISOString();

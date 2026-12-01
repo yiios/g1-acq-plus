@@ -3,8 +3,8 @@
 
 (function () {
   var ROOT = "https://one.google.com/g1-sku-report";
-  var VERSION = "v9.7.0";
-  var COLLECTOR_VERSION = "g1-acq-v9.7-mappings";
+  var VERSION = "v9.8.0";
+  var COLLECTOR_VERSION = "g1-acq-v9.8-mappings";
   var DEBUG_KEY = "g1.debug.logs.v1";
   var MODE_NAMES = {
     discount75: "Ultra 三个月 75p（2.5折）",
@@ -73,6 +73,15 @@ function createG1MappingConfig(store) {
         replaceAll: true,
         rules: [
           { match: "exact", from: "g1.ios.30tb.ai.pro.m", to: "com.google.GoogleMobile.30tb.m", enabled: true }
+        ]
+      },
+      {
+        id: "debug-renew-old-20tb",
+        title: "🧪 [调试] 续费旧 20TB → GoogleMobile 30TB",
+        description: "仅用于验证当前方案/续费页：把 g1.ios.20tb.m 改写为 com.google.GoogleMobile.30tb.m，并安全重写 /plans 的 batchexecute 长度前缀响应。应用后打开方案页点击续费，检查收银台；若页面异常请切回正式模板。",
+        replaceAll: true,
+        rules: [
+          { match: "exact", from: "g1.ios.20tb.m", to: "com.google.GoogleMobile.30tb.m", enabled: true }
         ]
       },
       {
